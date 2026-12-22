@@ -1,0 +1,8 @@
+
+apiVersion: v2
+name: fullstack-app
+description: A reusable Helm chart for a full-stack application with Node.js, Nginx, PostgreSQL and Redis
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+icon: https://helm.sh/img/helm.svg

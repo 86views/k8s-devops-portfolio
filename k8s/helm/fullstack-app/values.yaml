@@ -1,0 +1,186 @@
+
+# Default configuration for fullstack-app
+
+# Application namespace
+namespace: fullstack
+
+# Container images
+images:
+  backend:
+    repository: fullstack-backend
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+
+  frontend:
+    repository: fullstack-frontend
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+
+# Existing Kubernetes Secret containing database credentials.
+# The chart will reference this Secret, not create credentials.
+existingSecret: app-secrets
+
+# Backend configuration
+backend:
+  enabled: true
+  replicas: 2
+
+  containerPort: 3000
+  service:
+    type: ClusterIP
+    port: 3000
+
+  probes:
+    readiness:
+      path: /ready
+      initialDelaySeconds: 3
+      periodSeconds: 5
+      failureThreshold: 3
+
+    liveness:
+      path: /health
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      failureThreshold: 3
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+# Frontend configuration
+frontend:
+  enabled: true
+  replicas: 2
+
+  containerPort: 8080
+  service:
+    type: ClusterIP
+    port: 8080
+
+  dnsResolver: kube-dns.kube-system.svc.cluster.local
+  backendUrl: http://backend:3000
+
+  probes:
+    readiness:
+      path: /healthz
+      initialDelaySeconds: 2
+      periodSeconds: 5
+
+    liveness:
+      path: /healthz
+      initialDelaySeconds: 10
+      periodSeconds: 10
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# Application ConfigMap
+config:
+  nodeEnv: production
+  port: "3000"
+
+  postgres:
+    host: ""
+    port: "5432"
+
+  redis:
+    host: ""
+    port: "6379"
+
+  cacheTtlSeconds: "30"
+
+# PostgreSQL
+postgres:
+  enabled: true
+
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+
+  replicas: 1
+
+  service:
+    port: 5432
+
+  persistence:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 1Gi
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Redis
+redis:
+  enabled: true
+
+  image:
+    repository: redis
+    tag: "7-alpine"
+    pullPolicy: IfNotPresent
+
+  replicas: 1
+
+  service:
+    port: 6379
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# Database migration Job
+migration:
+  enabled: true
+  backoffLimit: 4
+  ttlSecondsAfterFinished: 3600
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+# Ingress
+ingress:
+  enabled: true
+  className: traefik
+
+  host: app.localtest.me
+
+  paths:
+    backend: /api
+    frontend: /
+
+# pgAdmin
+pgadmin:
+  enabled: false
+  existingSecret: pgadmin-credentials
+
+  service:
+    port: 80
+
+  persistence:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 1Gi

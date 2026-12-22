@@ -1,0 +1,62 @@
+
+name: Kubernetes Configuration Validation
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  validate:
+    name: Validate Helm and Kustomize
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint Helm chart
+        run: |
+          helm lint k8s/helm/fullstack-app
+          helm lint k8s/helm/fullstack-app \
+            -f k8s/helm/fullstack-app/values-dev.yaml
+          helm lint k8s/helm/fullstack-app \
+            -f k8s/helm/fullstack-app/values-staging.yaml
+          helm lint k8s/helm/fullstack-app \
+            -f k8s/helm/fullstack-app/values-prod.yaml
+
+      - name: Render Helm environments
+        run: |
+          helm template fullstack-dev k8s/helm/fullstack-app \
+            -f k8s/helm/fullstack-app/values-dev.yaml \
+            > /tmp/helm-dev.yaml
+
+          helm template fullstack-staging k8s/helm/fullstack-app \
+            -f k8s/helm/fullstack-app/values-staging.yaml \
+            > /tmp/helm-staging.yaml
+
+          helm template fullstack-prod k8s/helm/fullstack-app \
+            -f k8s/helm/fullstack-app/values-prod.yaml \
+            > /tmp/helm-prod.yaml
+
+      - name: Build Kustomize environments
+        run: |
+          kubectl kustomize k8s/overlays/dev \
+            > /tmp/kustomize-dev.yaml
+
+          kubectl kustomize k8s/overlays/staging \
+            > /tmp/kustomize-staging.yaml
+
+          kubectl kustomize k8s/overlays/prod \
+            > /tmp/kustomize-prod.yaml

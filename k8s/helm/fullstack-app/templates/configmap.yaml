@@ -1,0 +1,16 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "fullstack-app.fullname" . }}-config
+  labels:
+    {{- include "fullstack-app.labels" . | nindent 4 }}
+data:
+  NODE_ENV: {{ .Values.config.nodeEnv | quote }}
+  PORT: {{ .Values.config.port | quote }}
+
+  POSTGRES_HOST: {{ default (printf "%s-postgres" (include "fullstack-app.fullname" .)) .Values.config.postgres.host | quote }}
+  POSTGRES_PORT: {{ .Values.config.postgres.port | quote }}
+  REDIS_HOST: {{ default (printf "%s-redis" (include "fullstack-app.fullname" .)) .Values.config.redis.host | quote }}
+  REDIS_PORT: {{ .Values.config.redis.port | quote }}
+  CACHE_TTL_SECONDS: {{ .Values.config.cacheTtlSeconds | quote }}

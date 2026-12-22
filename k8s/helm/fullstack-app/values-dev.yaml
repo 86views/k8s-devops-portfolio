@@ -1,0 +1,28 @@
+
+# Development environment overrides
+
+config:
+  nodeEnv: development
+
+backend:
+  replicas: 1
+
+frontend:
+  replicas: 1
+
+postgres:
+  enabled: true
+
+redis:
+  enabled: true
+
+migration:
+  enabled: true
+
+ingress:
+  enabled: true
+  className: traefik
+  host: app.localtest.me
+
+pgadmin:
+  enabled: true

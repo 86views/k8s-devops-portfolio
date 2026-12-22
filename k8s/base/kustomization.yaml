@@ -1,0 +1,21 @@
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  # Backend
+  - backend/deployment.yaml
+  - backend/service.yaml
+
+  # Frontend
+  - frontend/deployment.yaml
+  - frontend/service.yaml
+
+  # Shared application configuration
+  - configmap.yaml
+
+  # Application routing
+  - ingress.yaml
+
+  # Database migration
+  - jobs/migration-job.yaml

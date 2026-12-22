@@ -1,0 +1,25 @@
+deployment:
+  replicas: 1
+
+service:
+  spec:
+    type: NodePort   # <-- Moved under 'spec'
+
+ports:
+  web:
+    port: 8000
+    exposedPort: 80
+    nodePort: 30080
+
+  websecure:
+    port: 8443
+    exposedPort: 443
+    nodePort: 30443
+
+nodeSelector:
+  ingress-ready: "true"
+
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule

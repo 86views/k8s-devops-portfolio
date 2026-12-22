@@ -1,0 +1,29 @@
+# Staging environment overrides
+
+config:
+  nodeEnv: production
+
+backend:
+  replicas: 2
+
+frontend:
+  replicas: 2
+
+postgres:
+  enabled: true
+  replicas: 1
+
+redis:
+  enabled: true
+  replicas: 1
+
+migration:
+  enabled: true
+
+ingress:
+  enabled: true
+  className: traefik
+  host: staging.localtest.me
+
+pgadmin:
+  enabled: false

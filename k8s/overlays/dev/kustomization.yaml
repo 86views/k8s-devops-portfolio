@@ -1,0 +1,43 @@
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Use the shared application resources
+resources:
+  - ../../base
+  - ../../base/data
+  - namespace.yaml
+
+# Deploy all resources into the development namespace
+namespace: fullstack-kustomize-dev
+
+# Use fewer replicas in development to save resources
+replicas:
+  - name: backend
+    count: 1
+  - name: frontend
+    count: 1
+
+# Development-specific configuration
+patches:
+  # Set the application environment to development
+  - target:
+      group: ""
+      version: v1
+      kind: ConfigMap
+      name: app-config
+    patch: |-
+      - op: replace
+        path: /data/NODE_ENV
+        value: development
+
+  # Give the development Ingress its own hostname
+  - target:
+      group: networking.k8s.io
+      version: v1
+      kind: Ingress
+      name: app
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: kustomize-dev.localtest.me

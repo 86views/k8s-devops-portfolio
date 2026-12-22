@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fullstack on Kubernetes</title>
+  </head>
+  <body>
+    <main>
+      <h1>Fullstack on Kubernetes</h1>
+      <p class="sub">Nginx &rarr; Node.js &rarr; PostgreSQL + Redis</p>
+
+      <section class="card">
+        <h2>Backend status</h2>
+        <p id="stats">loading&hellip;</p>
+      </section>
+
+      <section class="card">
+        <h2>Notes <span id="cache" class="badge"></span></h2>
+        <form id="note-form">
+          <input id="note-input" type="text" maxlength="500" placeholder="Write a note" required />
+          <button type="submit">Add</button>
+        </form>
+        <ul id="notes"></ul>
+        <p id="error" class="error" hidden></p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

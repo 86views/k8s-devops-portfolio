@@ -1,0 +1,50 @@
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Production uses the main application base only.
+# It deliberately excludes the internal PostgreSQL and Redis resources.
+resources:
+  - ../../base
+  - namespace.yaml
+
+namespace: fullstack-kustomize-prod
+
+# Production replica counts
+replicas:
+  - name: backend
+    count: 3
+  - name: frontend
+    count: 3
+
+# Production-specific configuration
+patches:
+  # Production application environment
+  - target:
+      group: ""
+      version: v1
+      kind: ConfigMap
+      name: app-config
+    patch: |-
+      - op: replace
+        path: /data/NODE_ENV
+        value: production
+
+      - op: replace
+        path: /data/POSTGRES_HOST
+        value: CHANGE_TO_EXTERNAL_POSTGRES_HOST
+
+      - op: replace
+        path: /data/REDIS_HOST
+        value: CHANGE_TO_EXTERNAL_REDIS_HOST
+
+  # Production hostname
+  - target:
+      group: networking.k8s.io
+      version: v1
+      kind: Ingress
+      name: app
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: app.example.com
